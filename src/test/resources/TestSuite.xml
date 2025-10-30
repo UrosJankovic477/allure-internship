@@ -1,16 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <suite name="TestSuite">
-    <test name="tests.LoginTests">
+    <test name="ExampleTest">
+        <groups>
+            <run>
+                <include name="regression"/>
+                <include name="smoke"/>
+                <include name="requires login"/>
+            </run>
+        </groups>
         <classes>
             <class name="tests.LoginTests"/>
         </classes>
-    </test>
-    <test name="tests.AddTestCaseTests">
         <classes>
             <class name="tests.AddTestCaseTests"/>
         </classes>
-    </test>
-    <test name="tests.ManageProjectsTests">
         <classes>
             <class name="tests.ManageProjectsTests"/>
         </classes>

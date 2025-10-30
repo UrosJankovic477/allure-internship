@@ -3,9 +3,11 @@ package tests;
 import assertion.AddTestCaseAsserts;
 import base.TestBase;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
+import io.qameta.allure.Allure;
+import io.qameta.allure.Description;
+import io.qameta.allure.Step;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
-
 import static utils.ConfigReader.getValidEmail;
 import static utils.ConfigReader.getValidPassword;
 
@@ -23,12 +25,24 @@ public class AddTestCaseTests extends TestBase {
         loginPage.loginExpectSuccess(getValidEmail(), getValidPassword());
     }
 
+    protected void addTestCaseSetup() {
+        String url = "https://qa-sandbox.ni.htec.rs/testcases";
+        Allure.step("Navigate to " + url);
+        page.navigate(url);
+        Allure.step("Click 'New Test Case' button");
+        page.locator("a").getByText("New Test Case").click();
+    }
+
     @Test(groups = "requires login")
+    @Description("Add new test case with procedurally generated name based on unix timestamp")
     public void addTestCaseTest() {
-        page.navigate("https://qa-sandbox.ni.htec.rs/testcases");
-        page.getByText("New Test Case").click();
+
+        addTestCaseSetup();
+
         var formElementItemLocator = page.locator(".form-element-item");
         title = generateBase64();
+
+        Allure.step("Fill in test case form");
         formElementItemLocator.getByPlaceholder("Title").fill(title);
         formElementItemLocator.getByPlaceholder("Description").fill(description);
         formElementItemLocator.getByPlaceholder("Expected Result").fill(expectedResult);
@@ -42,6 +56,8 @@ public class AddTestCaseTests extends TestBase {
         page.locator("input[name=\"step-" + (steps.length - 1) + "\"]").fill(steps[steps.length - 1]);
 
         page.getByText("Submit").click();
+
+        Allure.step("Find preview card");
 
         var previewTitle = page.locator(".preview-card-title-value").getByText(title);
         previewTitle.scrollIntoViewIfNeeded();
@@ -57,6 +73,8 @@ public class AddTestCaseTests extends TestBase {
         var fields = fieldsBody
                 .locator(".preview-card-modal-body--items-single")
                 .all();
+
+        Allure.step("Validate fields.");
 
         PlaywrightAssertions.assertThat(fields.get(0).locator(".preview-card-modal-body--items-single-value")).containsText(description);
 
@@ -74,10 +92,13 @@ public class AddTestCaseTests extends TestBase {
     }
 
     @Test(dependsOnMethods = "addTestCaseTest", groups = "requires login")
+    @Description("Add test case with an existing name.")
     public void addExistingTest() {
-        page.navigate("https://qa-sandbox.ni.htec.rs/testcases");
-        page.getByText("New Test Case").click();
+        addTestCaseSetup();
+
         var formElementItemLocator = page.locator(".form-element-item");
+
+        Allure.step("Fill in the form.");
         formElementItemLocator.getByPlaceholder("Title").fill(title);
         formElementItemLocator.getByPlaceholder("Description").fill(description);
         formElementItemLocator.getByPlaceholder("Expected Result").fill(expectedResult);
@@ -90,7 +111,11 @@ public class AddTestCaseTests extends TestBase {
 
         page.locator("input[name=\"step-" + (steps.length - 1) + "\"]").fill(steps[steps.length - 1]);
 
+        Allure.step("Submit");
+
         page.getByText("Submit").click();
+
+        Allure.step("Check if duplicate test case creation was prevented");
 
         asserts.testCaseNotCreated(page);
     }

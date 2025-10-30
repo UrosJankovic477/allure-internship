@@ -2,6 +2,7 @@ package tests;
 
 import assertion.LoginPageAsserts;
 import base.TestBase;
+import io.qameta.allure.Description;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
@@ -23,8 +24,6 @@ public class LoginTests extends TestBase {
 
     }
 
-
-
     @Test(groups = {"smoke", "UI"},
             description = "Verify unsuccessful login with invalid credentials"
     )
@@ -36,4 +35,16 @@ public class LoginTests extends TestBase {
          loginPageAsserts.invalidateLogin(loginPage);
 
      }
+
+    @Test(groups = {"smoke", "UI"},
+            description = "Invalid credentials but expect success"
+    )
+    public void testThatFails() {
+
+        loginPage.loginExpectSuccess("Mallory", "bad password");
+
+        LoginPageAsserts loginPageAsserts = new LoginPageAsserts();
+        loginPageAsserts.validateLogin(loginPage);
+
+    }
 }
